@@ -68,6 +68,22 @@ class LanguagePackTest {
     }
 
     @Test
+    fun packsAboveTheOldFiftyThousandWordLimitLoad() {
+        val words = (0 until 60_000).map { n ->
+            buildString {
+                var value = n
+                repeat(4) {
+                    append('a' + value % 26)
+                    value /= 26
+                }
+            }
+        }
+        val pack = parse(manifest(rows = ortholinearRows, rowStyle = "grid"), words = words)
+
+        assertEquals(60_000, pack.words.size)
+    }
+
+    @Test
     fun latinPackEnablesShift() {
         val pack = parse(
             manifest(

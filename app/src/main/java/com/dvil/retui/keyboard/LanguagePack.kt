@@ -282,7 +282,7 @@ internal object LanguagePackArchive {
     private const val SCHEMA = 1
     private const val MAX_MANIFEST_BYTES = 64 * 1024
     private const val MAX_WORDS_BYTES = 6 * 1024 * 1024
-    private const val MAX_WORDS = 50_000
+    private const val MAX_WORDS = 150_000
 
     fun parse(bytes: ByteArray): LanguagePack {
         var manifestBytes: ByteArray? = null

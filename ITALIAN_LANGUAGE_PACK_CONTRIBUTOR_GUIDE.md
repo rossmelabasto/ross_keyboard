@@ -123,7 +123,7 @@ un'altra	170
 Rules:
 
 - Use UTF-8 text.
-- Include between 10 and 50,000 unique words.
+- Include between 10 and 150,000 unique words.
 - Keep words to 32 characters or fewer.
 - Use lowercase Italian spelling.
 - Keep meaningful accents: `e` and `è`, for example, are different entries.
