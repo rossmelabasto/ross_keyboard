@@ -51,6 +51,18 @@ Download and unzip the Persian pack above as the reference structure. Packs must
 be data-only: executable files, nested directories, and unknown archive entries
 are rejected by the app.
 
+### Long-press accents
+
+Cased Latin packs get the same long-press accents as the built-in English layout
+(á à â ä ã on `a`, ñ on `n`, ç on `c`, ß on `s`…). A pack can replace them per key
+with an optional `accents` object in `manifest.json`; an empty list turns a key's
+accents off. Every key named there must be on the layout, with at most 12 variants
+of up to four characters each:
+
+```json
+"accents": { "c": ["ĉ", "ç"], "u": ["ŭ", "ú", "ü"], "n": [] }
+```
+
 ### Upper and lower case
 
 Write the three key rows in lower case. Re:TUI Keys detects a bicameral script
