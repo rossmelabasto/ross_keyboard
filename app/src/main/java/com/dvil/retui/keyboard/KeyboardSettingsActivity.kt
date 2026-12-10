@@ -462,6 +462,13 @@ class KeyboardSettingsActivity : ComponentActivity() {
             key = KeyboardPrefs.KEY_QUICK_PERIOD,
             defaultValue = KeyboardPrefs.DEFAULT_QUICK_PERIOD
         )
+        addTerminalToggle(
+            parent = list,
+            label = getString(R.string.setting_language_key_current),
+            summary = getString(R.string.setting_language_key_current_summary),
+            key = KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,
+            defaultValue = KeyboardPrefs.DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT
+        )
 
         addSectionLabel(list, "SIZE & SPACING")
         addTerminalControl(

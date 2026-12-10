@@ -1622,8 +1622,12 @@ class RetuiKeyboardService : InputMethodService() {
 
     private fun languageSwitchKey(): KeySpec? {
         if (installedLanguagePacks.isEmpty()) return null
-        val target = nextLanguagePack()
-        return KeySpec(target?.switchLabel ?: "EN", 1f, Special.LANGUAGE, specialStyle = true)
+        val showsCurrent = prefs.getBoolean(
+            KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,
+            KeyboardPrefs.DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT
+        )
+        val shown = if (showsCurrent) activeLanguagePack else nextLanguagePack()
+        return KeySpec(shown?.switchLabel ?: "EN", 1f, Special.LANGUAGE, specialStyle = true)
     }
 
     private fun nextLanguagePack(): LanguagePack? {
