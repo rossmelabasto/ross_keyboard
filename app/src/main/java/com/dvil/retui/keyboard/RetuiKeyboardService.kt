@@ -4401,8 +4401,11 @@ class RetuiKeyboardService : InputMethodService() {
         val shortcutsChanged = source == ThemeSource.LAUNCHER && applyLauncherShortcuts(bundle)
         if (source == ThemeSource.LAUNCHER) {
             if (containsThemeValue(bundle)) {
-                val launcherTheme = themeFromBundle(
-                    readThemeSnapshot(KeyboardPrefs.KEY_THEME_LAUNCHER_PREFIX, ThemeState()),
+                val launcherTheme = withLauncherSpecialKeys(
+                    themeFromBundle(
+                        readThemeSnapshot(KeyboardPrefs.KEY_THEME_LAUNCHER_PREFIX, ThemeState()),
+                        bundle
+                    ),
                     bundle
                 )
                 saveThemeSnapshot(launcherTheme, KeyboardPrefs.KEY_THEME_LAUNCHER_PREFIX)
@@ -4430,6 +4433,21 @@ class RetuiKeyboardService : InputMethodService() {
         return true
     }
 
+    /**
+     * The launcher does not send special-key colors, so without this the keyboard kept whatever
+     * special-key color an older snapshot or restored profile held, even after the launcher theme
+     * changed. Unless the launcher sends them, derive them from the launcher's own palette: the
+     * accent (border) as the fill and the background as the text, so they follow day/night presets.
+     */
+    private fun withLauncherSpecialKeys(theme: ThemeState, bundle: Bundle): ThemeState {
+        val sendsBackground = SPECIAL_KEY_BG_KEYS.any(bundle::containsKey)
+        val sendsText = SPECIAL_KEY_TEXT_KEYS.any(bundle::containsKey)
+        return theme.copy(
+            specialKeyBg = if (sendsBackground) theme.specialKeyBg else theme.border,
+            specialKeyText = if (sendsText) theme.specialKeyText else theme.bg
+        )
+    }
+
     private fun themeFromBundle(base: ThemeState, bundle: Bundle): ThemeState {
         val C = RetuiVisualContract
         return base.copy(
@@ -4451,17 +4469,14 @@ class RetuiKeyboardService : InputMethodService() {
             specialKeyBg = C.color(
                 bundle,
                 base.specialKeyBg,
-                "keyboard_special_key_bg",
-                "keyboard_special_key_background",
-                "special_key_bg_color",
-                "special_key_background_color"
+                SPECIAL_KEY_BG_KEYS.first(),
+                *SPECIAL_KEY_BG_KEYS.drop(1).toTypedArray()
             ),
             specialKeyText = C.color(
                 bundle,
                 base.specialKeyText,
-                "keyboard_special_key_text",
-                "keyboard_special_key_text_color",
-                "special_key_text_color"
+                SPECIAL_KEY_TEXT_KEYS.first(),
+                *SPECIAL_KEY_TEXT_KEYS.drop(1).toTypedArray()
             ),
             outputBg = C.color(bundle, base.outputBg, C.OUTPUT_BG),
             outputBorder = C.color(bundle, base.outputBorder, C.OUTPUT_BORDER, C.BORDER),
@@ -5183,6 +5198,7 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     companion object {
+
         const val ACTION_APPLY_CONTEXT = "com.dvil.retui.keyboard.APPLY_CONTEXT"
         const val ACTION_APPLY_THEME = "com.dvil.retui.keyboard.APPLY_THEME"
         const val ACTION_REFRESH_SETTINGS = "com.dvil.retui.keyboard.REFRESH_SETTINGS"
@@ -5233,3 +5249,15 @@ internal fun fieldCompletionKindForInputType(inputType: Int): FieldCompletionKin
         else -> null
     }
 }
+
+private val SPECIAL_KEY_BG_KEYS = listOf(
+    "keyboard_special_key_bg",
+    "keyboard_special_key_background",
+    "special_key_bg_color",
+    "special_key_background_color"
+)
+private val SPECIAL_KEY_TEXT_KEYS = listOf(
+    "keyboard_special_key_text",
+    "keyboard_special_key_text_color",
+    "special_key_text_color"
+)
