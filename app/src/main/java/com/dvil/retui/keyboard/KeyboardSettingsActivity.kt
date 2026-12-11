@@ -569,6 +569,13 @@ class KeyboardSettingsActivity : ComponentActivity() {
             key = KeyboardPrefs.KEY_LEARN_LOCAL_WORDS,
             defaultValue = KeyboardPrefs.DEFAULT_LEARN_LOCAL_WORDS
         )
+        addTerminalToggle(
+            parent = list,
+            label = getString(R.string.setting_emoji_word_suggestions),
+            summary = getString(R.string.setting_emoji_word_suggestions_summary),
+            key = KeyboardPrefs.KEY_EMOJI_WORD_SUGGESTIONS,
+            defaultValue = KeyboardPrefs.DEFAULT_EMOJI_WORD_SUGGESTIONS
+        )
 
         addSectionLabel(list, "LANGUAGE PACKS")
         addLanguagePackControls(list)

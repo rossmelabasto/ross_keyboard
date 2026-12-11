@@ -25,6 +25,7 @@ object KeyboardProfileBackup {
         LanguagePackManager.KEY_ACTIVE_LANGUAGE,
         KeyboardPrefs.KEY_PORTRAIT_HEIGHT_PERCENT,
         KeyboardPrefs.KEY_QUICK_PERIOD,
+        KeyboardPrefs.KEY_EMOJI_WORD_SUGGESTIONS,
         KeyboardPrefs.KEY_SHOW_ARROW_ROW,
         KeyboardPrefs.KEY_SHOW_NUMBER_ROW,
         KeyboardPrefs.KEY_SOUND_ON_KEYPRESS,
