@@ -87,6 +87,7 @@ class KeyboardSettingsActivity : ComponentActivity() {
     private var dictionaryEditorOpen = false
     private var correctionsEditorOpen = false
     private var aliasesEditorOpen = false
+    private var pendingScrollSection: String? = null
     private val previewHandler = Handler(Looper.getMainLooper())
     private var previewFocusRunnable: Runnable? = null
     private var previewThemeRunnable: Runnable? = null
@@ -126,6 +127,7 @@ class KeyboardSettingsActivity : ComponentActivity() {
         val section = intent?.getStringExtra(EXTRA_SECTION)?.trim()?.uppercase() ?: return
         if (section.isEmpty()) return
         expandedSections.add(section)
+        pendingScrollSection = section
         if (section == "ALIASES") aliasesEditorOpen = true
     }
 
@@ -803,6 +805,10 @@ class KeyboardSettingsActivity : ComponentActivity() {
         sectionHost.addView(section, params)
         sectionHost.addView(body, LinearLayout.LayoutParams(-1, -2))
         list = body
+        if (sectionKey == pendingScrollSection) {
+            pendingScrollSection = null
+            section.post { (sectionHost.parent as? ScrollView)?.smoothScrollTo(0, section.top) }
+        }
     }
 
     private fun addTerminalToggle(
