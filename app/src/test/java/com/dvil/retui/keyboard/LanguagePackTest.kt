@@ -90,6 +90,28 @@ class LanguagePackTest {
 
         assertNotNull(error)
         assertTrue(error!!.message!!.contains("Accent key"))
+
+    @Test
+    fun casedPacksSuggestWordsWithoutTypingDiacritics() {
+        val pack = parse(
+            manifest(
+                rows = listOf(
+                    listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p"),
+                    listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ"),
+                    listOf("z", "x", "c", "v", "b", "n", "m")
+                )
+            ),
+            words = listOf(
+                "canción", "canciones", "über", "ubicar", "ĉiu", "ciudad",
+                "casa", "cosa", "mesa", "pero", "perro", "también"
+            )
+        )
+
+        assertTrue("canción" in pack.staticSuggestions("cancion", 5))
+        assertTrue("über" in pack.staticSuggestions("uber", 5))
+        assertTrue("ĉiu" in pack.staticSuggestions("ciu", 5))
+        assertTrue("también" in pack.staticSuggestions("tambien", 5))
+        assertFalse("canción" in pack.staticSuggestions("canción", 5))
     }
 
     @Test

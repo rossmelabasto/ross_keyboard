@@ -52,11 +52,21 @@ internal data class LanguagePack(
     }
 
     private val wordSet by lazy { words.mapTo(HashSet(words.size)) { it.word } }
+    /**
+     * Cased scripts match prefixes without diacritics, like the built-in English dictionary:
+     * "cancion" finds "canción" and "uber" finds "über". Caseless scripts such as Persian keep
+     * exact matching, because their marks are part of the letters.
+     */
+    private val foldsMarks: Boolean get() = bicameral
+
+    private fun searchKey(word: String): String = if (foldsMarks) dictionarySearchKey(word) else word
+
     private val prefixIndex by lazy {
-        val buckets = HashMap<String, MutableList<LanguagePackWord>>()
+        val buckets = HashMap<String, MutableList<Pair<String, LanguagePackWord>>>()
         words.forEach { entry ->
-            for (length in 1..minOf(3, entry.word.length)) {
-                buckets.getOrPut(entry.word.substring(0, length)) { mutableListOf() }.add(entry)
+            val key = searchKey(entry.word)
+            for (length in 1..minOf(3, key.length)) {
+                buckets.getOrPut(key.substring(0, length)) { mutableListOf() }.add(key to entry)
             }
         }
         buckets.mapValues { it.value.toList() }
@@ -91,14 +101,18 @@ internal data class LanguagePack(
     internal fun containsStatic(word: String): Boolean = word in wordSet
 
     internal fun staticSuggestions(prefix: String, limit: Int): List<String> {
-        val key = prefix.take(minOf(3, prefix.length))
-        return prefixIndex[key].orEmpty()
+        val searchPrefix = searchKey(prefix)
+        return prefixIndex[searchPrefix.take(minOf(3, searchPrefix.length))].orEmpty()
             .asSequence()
-            .map(LanguagePackWord::word)
-            .filter { it != prefix && it.startsWith(prefix) }
+            .filter { (key, entry) -> entry.word != prefix && key.startsWith(searchPrefix) }
+            .map { (_, entry) -> entry.word }
             .take(limit)
             .toList()
     }
+
+    /** True when [word] continues [prefix], ignoring diacritics for cased scripts. */
+    internal fun continuesPrefix(word: String, prefix: String): Boolean =
+        word.startsWith(prefix) || (foldsMarks && searchKey(word).startsWith(searchKey(prefix)))
 
     companion object {
         private const val MAX_WORD_LENGTH = 32
@@ -454,7 +468,7 @@ internal object LanguagePackDictionary {
         val out = LinkedHashSet<String>()
         readEntries(pack, prefs)
             .asSequence()
-            .filter { it.word != prefix && it.word.startsWith(prefix) }
+            .filter { it.word != prefix && pack.continuesPrefix(it.word, prefix) }
             .sortedWith(compareByDescending<UserWordEntry> { it.frequency }.thenByDescending { it.lastUsedAt })
             .forEach { out.add(it.word) }
         pack.staticSuggestions(prefix, safeLimit * 2).forEach(out::add)
