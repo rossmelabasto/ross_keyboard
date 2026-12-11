@@ -65,7 +65,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 41
-        versionName = "1.0.1-ross.1"
+        versionName = "1.0.1-ross.2"
     }
 
     // GitHub releases ship one APK per CPU type. Play builds use the app bundle, which splits on its
