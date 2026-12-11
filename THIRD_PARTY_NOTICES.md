@@ -36,6 +36,14 @@ MIT License (`LICENSES/Silero-VAD-MIT.txt`). The build fetches the model from th
 model release, pinned by SHA-256.
 Source: https://github.com/snakers4/silero-vad
 
+## Unicode CLDR emoji annotations
+
+`assets/emoji/<lang>.tsv` holds emoji names and keywords for English, Spanish, German and
+Portuguese, built by `tools/build_emoji_names.py` from the CLDR annotations and derived
+annotations. Copyright (c) 1991-2026 Unicode, Inc. Unicode License v3
+(`LICENSES/Unicode-CLDR.txt`).
+Source: https://github.com/unicode-org/cldr-json
+
 ## Voice packs
 
 Voice packs are not part of the app; each `.retui-voice` file carries its model's own `LICENSE`.

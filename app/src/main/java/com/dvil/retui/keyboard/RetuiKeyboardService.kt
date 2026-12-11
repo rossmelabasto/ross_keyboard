@@ -1079,12 +1079,18 @@ class RetuiKeyboardService : InputMethodService() {
                 SuggestionAction.COMMIT_NEXT_WORD -> commitNextWordAfterActive(chip.word)
                 SuggestionAction.COMMIT_FIELD_COMPLETION,
                 SuggestionAction.COMMIT_ALIAS -> commitFieldCompletion(chip.word)
+                SuggestionAction.COMMIT_EMOJI_SEARCH -> {
+                    commitFieldCompletion(chip.word)
+                    EmojiRecentsStore.record(prefs, chip.word)
+                }
+                SuggestionAction.APPEND_EMOJI -> appendEmojiAfterWord(chip.word)
             }
         })
     }
 
     private fun suggestionChips(): List<SuggestionChip> {
         aliasChips()?.let { return it }
+        emojiSearchChips()?.let { return it }
         val fieldToken = currentFieldTokenBeforeCursor()
         val fieldKind = fieldCompletionKind()
         if (fieldKind != null) {
@@ -1161,7 +1167,53 @@ class RetuiKeyboardService : InputMethodService() {
             }
         }
 
-        return out.distinctBy { it.action to it.word }
+        val chips = out.distinctBy { it.action to it.word }
+        val emoji = if (hasActiveWord) wordEmojiChips(currentWord) else emptyList()
+        return if (emoji.isEmpty()) chips else chips.take(MAX_WORD_CHIPS_WITH_EMOJI) + emoji
+    }
+
+    private fun emojiNameIndexes(): List<EmojiNameIndex> =
+        EmojiNames.indexes(this, activeLanguagePack?.languageTag)
+
+    /** `:name` search: chips with the matching emoji while the token starts with `:`. */
+    private fun emojiSearchChips(): List<SuggestionChip>? {
+        if (currentInfo?.let(::isPasswordField) == true) return null
+        val token = currentFieldTokenBeforeCursor()
+        if (token.length < EMOJI_SEARCH_MIN_TOKEN || token[0] != EMOJI_SEARCH_TRIGGER) return null
+        val query = token.substring(1)
+        if (!query.all { it.isLetter() || it == '_' || it == '-' }) return null
+        val matches = EmojiNames.search(
+            emojiNameIndexes(),
+            query.replace('_', ' ').replace('-', ' '),
+            EmojiRecentsStore.items(prefs),
+            MAX_EMOJI_SEARCH_CHIPS
+        )
+        if (matches.isEmpty()) return null
+        return matches.map { SuggestionChip(it, it, SuggestionAction.COMMIT_EMOJI_SEARCH, 1f) }
+    }
+
+    /** Emoji named by the word being typed ("pizza" -> 🍕), when the setting is on. */
+    private fun wordEmojiChips(currentWord: String): List<SuggestionChip> {
+        val enabled = prefs.getBoolean(
+            KeyboardPrefs.KEY_EMOJI_WORD_SUGGESTIONS,
+            KeyboardPrefs.DEFAULT_EMOJI_WORD_SUGGESTIONS
+        )
+        if (!enabled || currentInfo?.let(::isPasswordField) == true) return emptyList()
+        return EmojiNames.forWord(emojiNameIndexes(), currentWord, EmojiRecentsStore.items(prefs), MAX_WORD_EMOJI_CHIPS)
+            .map { SuggestionChip(it, it, SuggestionAction.APPEND_EMOJI, 0.7f) }
+    }
+
+    /** Keeps the typed word and adds the emoji after it: "pizza" -> "pizza 🍕 ". */
+    private fun appendEmojiAfterWord(emoji: String) {
+        val ic = currentInputConnection ?: return
+        val currentWord = currentWordBeforeCursor()
+        learnFinishedWord(currentWord)
+        ic.commitText(" $emoji ", 1)
+        EmojiRecentsStore.record(prefs, emoji)
+        pendingAddWord = null
+        localWordBeforeCursor = ""
+        tapObservations.clear()
+        refreshSuggestionStripSoon()
     }
 
     private fun addTextRows(parent: LinearLayout, landscape: Boolean) {
@@ -4938,7 +4990,9 @@ class RetuiKeyboardService : InputMethodService() {
         COMMIT,
         COMMIT_NEXT_WORD,
         COMMIT_FIELD_COMPLETION,
-        COMMIT_ALIAS
+        COMMIT_ALIAS,
+        COMMIT_EMOJI_SEARCH,
+        APPEND_EMOJI
     }
 
     private enum class Special {
@@ -5303,3 +5357,8 @@ private val SPECIAL_KEY_TEXT_KEYS = listOf(
 
 private const val MAX_ALIAS_CHIPS = 4
 private const val ALIAS_CHIP_CHARS = 20
+private const val EMOJI_SEARCH_TRIGGER = ':'
+private const val EMOJI_SEARCH_MIN_TOKEN = 3
+private const val MAX_EMOJI_SEARCH_CHIPS = 6
+private const val MAX_WORD_EMOJI_CHIPS = 2
+private const val MAX_WORD_CHIPS_WITH_EMOJI = 4

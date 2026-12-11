@@ -29,6 +29,7 @@ object KeyboardPrefs {
     const val KEY_QUICK_PERIOD = "layout.quickPeriod"
     const val KEY_LANGUAGE_KEY_SHOWS_CURRENT = "layout.languageKeyShowsCurrent"
     const val KEY_LANGUAGE_KEY_RIGHT = "layout.languageKeyRight"
+    const val KEY_EMOJI_WORD_SUGGESTIONS = "typing.emojiWordSuggestions"
     const val KEY_SHOW_ARROW_ROW = "layout.showArrowRow"
     const val KEY_SHOW_NUMBER_ROW = "layout.showNumberRow"
     const val KEY_SHOW_PORTRAIT_SPECIAL_KEYS = "layout.showPortraitSpecialKeys"
@@ -62,6 +63,7 @@ object KeyboardPrefs {
     const val DEFAULT_QUICK_PERIOD = true
     const val DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT = true
     const val DEFAULT_LANGUAGE_KEY_RIGHT = true
+    const val DEFAULT_EMOJI_WORD_SUGGESTIONS = true
     const val DEFAULT_SHOW_ARROW_ROW = false
     const val DEFAULT_SHOW_NUMBER_ROW = false
     const val DEFAULT_SHOW_PORTRAIT_SPECIAL_KEYS = false
