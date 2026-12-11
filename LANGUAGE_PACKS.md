@@ -44,7 +44,7 @@ A `.retui-lang` file is a ZIP archive containing these files at its root:
 
 - `manifest.json` — locale metadata, three key rows, punctuation, text direction,
   joiners, and normalization rules.
-- `words.tsv` — one `word<TAB>frequency` entry per line, with 10–50,000 unique words.
+- `words.tsv` — one `word<TAB>frequency` entry per line, with 10–150,000 unique words.
 - `LICENSE` or `NOTICE` — optional but required when the word list or layout needs attribution.
 
 Download and unzip the Persian pack above as the reference structure. Packs must
