@@ -1503,11 +1503,14 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     private fun addSplitBottomRow(parent: LinearLayout, heightDp: Int) {
+        val languageKey = languageSwitchKey()
+        val languageOnRight = languageKeyOnRight()
         val right = mutableListOf<KeySpec>()
         if (layout.quickPeriod) right.add(periodKey(0.9f))
+        if (languageOnRight) languageKey?.let(right::add)
         right.add(enterKey(1.35f))
         val left = mutableListOf(KeySpec(if (symbols) "ABC" else "123", 1.2f, Special.SYMBOLS))
-        languageSwitchKey()?.let(left::add)
+        if (!languageOnRight) languageKey?.let(left::add)
         val strayShift = detachedShiftKey(1f)
         strayShift?.let(left::add)
         left.add(commaKey(0.8f))
@@ -1601,7 +1604,9 @@ class RetuiKeyboardService : InputMethodService() {
     private fun bottomRow(): List<KeySpec> {
         val hasLanguageSwitch = installedLanguagePacks.isNotEmpty()
         val out = mutableListOf(KeySpec(if (symbols) "ABC" else "123", 1.2f, Special.SYMBOLS))
-        languageSwitchKey()?.let(out::add)
+        val languageKey = languageSwitchKey()
+        val languageOnRight = languageKeyOnRight()
+        if (!languageOnRight) languageKey?.let(out::add)
         val strayShift = if (specialKeyRowVisible()) null else detachedShiftKey(1.1f)
         strayShift?.let(out::add)
         out.add(commaKey(0.75f))
@@ -1616,9 +1621,13 @@ class RetuiKeyboardService : InputMethodService() {
         if (layout.quickPeriod) {
             out.add(periodKey(0.75f))
         }
+        if (languageOnRight) languageKey?.let(out::add)
         out.add(enterKey(1.45f))
         return out
     }
+
+    private fun languageKeyOnRight(): Boolean =
+        prefs.getBoolean(KeyboardPrefs.KEY_LANGUAGE_KEY_RIGHT, KeyboardPrefs.DEFAULT_LANGUAGE_KEY_RIGHT)
 
     private fun languageSwitchKey(): KeySpec? {
         if (installedLanguagePacks.isEmpty()) return null

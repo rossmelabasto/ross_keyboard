@@ -31,6 +31,8 @@
     <string name="setting_quick_period">Quick period key</string>
     <string name="setting_quick_period_summary">Keeps a period key beside space.</string>
     <string name="setting_language_key_current">Language key shows current</string>
+    <string name="setting_language_key_right">Language key on the right</string>
+    <string name="setting_language_key_right_summary">Moves the language key next to Enter instead of next to 123.</string>
     <string name="setting_language_key_current_summary">Labels the language key with the active language instead of the next one.</string>
     <string name="setting_vibrate_on_keypress">Vibrate on keypress</string>
     <string name="setting_vibrate_on_keypress_summary">Uses Android keyboard tap haptics.</string>
