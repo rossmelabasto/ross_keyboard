@@ -112,9 +112,21 @@ class KeyboardSettingsActivity : ComponentActivity() {
         setupPage = savedInstanceState?.getInt(STATE_SETUP_PAGE) ?: 0
         theme = loadSettingsTheme(intent)
         themeDraft = theme
+        openRequestedSection(intent)
         configureWindow()
         setContentView(settingsView())
         showPreviewKeyboard()
+    }
+
+    /**
+     * `section=aliases` (case-insensitive) in the launch intent opens that section expanded, so
+     * the launcher can jump straight to it: `intent -activity -n <package>/<activity> --es section aliases`.
+     */
+    private fun openRequestedSection(intent: Intent?) {
+        val section = intent?.getStringExtra(EXTRA_SECTION)?.trim()?.uppercase() ?: return
+        if (section.isEmpty()) return
+        expandedSections.add(section)
+        if (section == "ALIASES") aliasesEditorOpen = true
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -166,6 +178,7 @@ class KeyboardSettingsActivity : ComponentActivity() {
         setIntent(intent)
         theme = loadSettingsTheme(intent)
         themeDraft = theme
+        openRequestedSection(intent)
         configureWindow()
         setContentView(settingsView())
         showPreviewKeyboard()
@@ -3620,6 +3633,7 @@ class KeyboardSettingsActivity : ComponentActivity() {
         private const val SETUP_PAGES = 3
         private const val RELEASES_URL = "https://github.com/DvilSpawn/Re-TUI-Keys/releases"
         private const val LICENSES_ASSET_DIR = "licenses"
+        const val EXTRA_SECTION = "section"
         private const val PRIVACY_ASSET = "PRIVACY.md"
         private const val VOICE_PACKS_URL = "https://github.com/DvilSpawn/Re-TUI-Keys/blob/main/VOICE_PACKS.md"
         private const val LANGUAGE_PACKS_URL = "https://github.com/DvilSpawn/Re-TUI-Keys/blob/main/LANGUAGE_PACKS.md"
