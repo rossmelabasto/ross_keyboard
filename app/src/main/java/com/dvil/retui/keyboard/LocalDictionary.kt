@@ -22,10 +22,10 @@ object LocalDictionary {
     private const val MAX_LATINIME_WORDS = 50_000
     private const val PREFIX_INDEX_DEPTH = 3
     private const val GLIDE_GEOMETRY_SAMPLES = 28
-    private const val KEY_TAP_OFFSETS_JSON = "typing.tapOffsets.v1"
+    const val KEY_TAP_OFFSETS_JSON = "typing.tapOffsets.v1"
     private const val MAX_TAP_OFFSET_SAMPLES = 64
     private const val MAX_TAP_OFFSET_NORMALIZED = 0.12f
-    private const val KEY_NGRAMS_JSON = "typing.ngrams.v1"
+    const val KEY_NGRAMS_JSON = "typing.ngrams.v1"
     private const val MAX_NGRAM_ENTRIES = 512
     private const val MAX_NGRAM_COUNT = 1_000
 
