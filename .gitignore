@@ -9,3 +9,4 @@ glide-diagnostics/
 .DS_Store
 TODO.md
 language-packs/dist/
+dist/
