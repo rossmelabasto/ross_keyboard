@@ -34,7 +34,9 @@ internal data class LanguagePack(
     val stripMarks: Boolean,
     val casing: String,
     val gridRows: Boolean,
-    internal val words: List<LanguagePackWord>
+    internal val words: List<LanguagePackWord>,
+    /** Long-press variants per layout key, from the manifest's optional `accents` object. */
+    val accents: Map<String, List<String>> = emptyMap()
 ) {
     internal val locale = Locale.forLanguageTag(languageTag)
 
@@ -283,6 +285,7 @@ internal object LanguagePackArchive {
     private const val MAX_MANIFEST_BYTES = 64 * 1024
     private const val MAX_WORDS_BYTES = 6 * 1024 * 1024
     private const val MAX_WORDS = 50_000
+    private const val MAX_ACCENT_VARIANTS = 12
 
     fun parse(bytes: ByteArray): LanguagePack {
         var manifestBytes: ByteArray? = null
@@ -345,6 +348,21 @@ internal object LanguagePackArchive {
             }
         }
 
+        val accents = buildMap<String, List<String>> {
+            val source = manifest.optJSONObject("accents") ?: JSONObject()
+            val layoutKeys = rows.flatten().toSet()
+            val keys = source.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                require(key in layoutKeys) { "Accent key is not on the layout: $key" }
+                val variants = source.getJSONArray(key).toStringList()
+                require(variants.size <= MAX_ACCENT_VARIANTS && variants.all { it.isNotBlank() && it.length <= 4 }) {
+                    "Invalid accents for key $key"
+                }
+                put(key, variants)
+            }
+        }
+
         val shell = LanguagePack(
             id = id,
             languageTag = languageTag,
@@ -365,7 +383,8 @@ internal object LanguagePackArchive {
             stripMarks = manifest.optBoolean("stripMarks", false),
             casing = casing,
             gridRows = rowStyle == "grid",
-            words = emptyList()
+            words = emptyList(),
+            accents = accents
         )
 
         val words = String(requireNotNull(wordsBytes) { "Missing words.tsv" }, Charsets.UTF_8)

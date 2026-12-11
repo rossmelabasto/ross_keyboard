@@ -1283,8 +1283,28 @@ class RetuiKeyboardService : InputMethodService() {
         val shift = pack.bicameral && isShiftActive()
         return keys.map { key ->
             val label = if (shift) pack.upperKey(key) else key
-            KeySpec(label, text = label)
+            val variants = packAccentVariants(pack, key, shift)
+            KeySpec(
+                label,
+                text = label,
+                longLabel = if (variants.isEmpty()) null else "...",
+                accentVariants = variants
+            )
         }
+    }
+
+    /**
+     * Long-press variants for a language pack key: the pack's own `accents` when it declares
+     * them (an empty list turns them off), otherwise the same Latin accents as the built-in
+     * layout, so cased Latin packs get á, ñ, ü and friends without extra manifest work.
+     */
+    private fun packAccentVariants(pack: LanguagePack, key: String, shift: Boolean): List<String> {
+        pack.accents[key]?.let { declared ->
+            return if (shift) declared.map(pack::upperKey) else declared
+        }
+        if (!pack.bicameral || key.length != 1) return emptyList()
+        val ch = key.single()
+        return accentVariantsFor(if (shift) ch.uppercaseChar() else ch)
     }
 
     /**

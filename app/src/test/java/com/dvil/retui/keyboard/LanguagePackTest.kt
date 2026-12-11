@@ -68,6 +68,31 @@ class LanguagePackTest {
     }
 
     @Test
+    fun manifestAccentsAreReadPerLayoutKey() {
+        val pack = parse(
+            manifest(
+                rows = esperantoRows,
+                extraJson = "\n\"accents\": {\"c\": [\"ĉ\", \"ç\"], \"u\": []},"
+            ),
+            words = latinWords
+        )
+
+        assertEquals(listOf("ĉ", "ç"), pack.accents["c"])
+        assertEquals(emptyList<String>(), pack.accents["u"])
+        assertNull(pack.accents["a"])
+    }
+
+    @Test
+    fun accentsForKeysMissingFromTheLayoutAreRejected() {
+        val error = runCatching {
+            parse(manifest(rows = esperantoRows, extraJson = "\n\"accents\": {\"q\": [\"x\"]},"), words = latinWords)
+        }.exceptionOrNull()
+
+        assertNotNull(error)
+        assertTrue(error!!.message!!.contains("Accent key"))
+    }
+
+    @Test
     fun latinPackEnablesShift() {
         val pack = parse(
             manifest(
@@ -324,6 +349,12 @@ class LanguagePackTest {
         return out.toByteArray()
     }
 
+    private val esperantoRows = listOf(
+        listOf("ŝ", "ĝ", "e", "r", "t", "ŭ", "u", "i", "o", "p"),
+        listOf("a", "s", "d", "f", "g", "h", "j", "k", "l", "ĵ", "ĥ"),
+        listOf("z", "ĉ", "c", "v", "b", "n", "m")
+    )
+
     private fun manifest(
         rows: List<List<String>>,
         id: String = "lt-LT",
@@ -332,7 +363,8 @@ class LanguagePackTest {
         nativeName: String = "Lietuvių",
         switchLabel: String = "LT",
         casing: String = "lower",
-        rowStyle: String = "staggered"
+        rowStyle: String = "staggered",
+        extraJson: String = ""
     ): String {
         val renderedRows = rows.joinToString(",") { row ->
             row.joinToString(",", prefix = "[", postfix = "]") { "\"$it\"" }
@@ -348,7 +380,7 @@ class LanguagePackTest {
               "version": 1,
               "direction": "ltr",
               "casing": "$casing",
-              "rowStyle": "$rowStyle",
+              "rowStyle": "$rowStyle",$extraJson
               "rows": [$renderedRows]
             }
         """.trimIndent()
