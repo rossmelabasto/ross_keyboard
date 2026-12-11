@@ -28,6 +28,8 @@
     <string name="setting_split_keyboard_summary">In landscape, separates the letter rows and adds ESC, TAB, CTRL, ALT, SUPER, and DEL in the center. Works with language packs too.</string>
     <string name="setting_portrait_special_keys">Portrait special keys</string>
     <string name="setting_portrait_special_keys_summary">Adds ESC, TAB, CTRL, ALT, SUPER, and DEL below suggestions in portrait.</string>
+    <string name="setting_aliases_summary">Type ;name to insert saved text, e.g. ;mail. One alias per line: mail = you@example.com. Use \\n for a line break. Stored only on this device and included in the profile backup.</string>
+    <string name="setting_aliases_edit">EDIT ALIASES</string>
     <string name="setting_quick_period">Quick period key</string>
     <string name="setting_quick_period_summary">Keeps a period key beside space.</string>
     <string name="setting_language_key_current">Language key shows current</string>

@@ -1023,6 +1023,41 @@ class RetuiKeyboardService : InputMethodService() {
         }
     }
 
+    /** Chips for text aliases while the token before the cursor starts with `;`. */
+    private fun aliasChips(): List<SuggestionChip>? {
+        if (currentInfo?.let(::isPasswordField) == true) return null
+        val token = currentFieldTokenBeforeCursor()
+        if (token.isEmpty() || token[0] != TextAliases.TRIGGER) return null
+        val aliases = TextAliases.matching(prefs, token)
+        if (aliases.isEmpty()) return null
+        return aliases.take(MAX_ALIAS_CHIPS).map { alias ->
+            SuggestionChip(aliasChipLabel(alias), alias.text, SuggestionAction.COMMIT_ALIAS, 1f)
+        }
+    }
+
+    private fun aliasChipLabel(alias: TextAliases.Alias): String {
+        val oneLine = alias.text.replace('\n', ' ')
+        return if (oneLine.length > ALIAS_CHIP_CHARS) oneLine.take(ALIAS_CHIP_CHARS - 1) + "…" else oneLine
+    }
+
+    /** SPACE right after a complete alias (`;mail`) replaces it with its text. */
+    private fun expandAliasBeforeSpace(): Boolean {
+        if (shouldSendPlainKeyEventsForCurrentField()) return false
+        if (currentInfo?.let(::isPasswordField) == true) return false
+        val token = currentFieldTokenBeforeCursor()
+        val alias = TextAliases.exact(prefs, token) ?: return false
+        val ic = currentInputConnection ?: return false
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(token.length, 0)
+        ic.commitText(alias.text + " ", 1)
+        ic.endBatchEdit()
+        pendingAddWord = null
+        localWordBeforeCursor = ""
+        tapObservations.clear()
+        refreshSuggestionStripSoon()
+        return true
+    }
+
     private fun suggestionChipView(): TextView {
         return keyLabel("", Gravity.CENTER, theme.fontSizeSp.coerceIn(10, 18))
     }
@@ -1042,12 +1077,14 @@ class RetuiKeyboardService : InputMethodService() {
                 }
                 SuggestionAction.COMMIT -> commitSuggestion(chip.word)
                 SuggestionAction.COMMIT_NEXT_WORD -> commitNextWordAfterActive(chip.word)
-                SuggestionAction.COMMIT_FIELD_COMPLETION -> commitFieldCompletion(chip.word)
+                SuggestionAction.COMMIT_FIELD_COMPLETION,
+                SuggestionAction.COMMIT_ALIAS -> commitFieldCompletion(chip.word)
             }
         })
     }
 
     private fun suggestionChips(): List<SuggestionChip> {
+        aliasChips()?.let { return it }
         val fieldToken = currentFieldTokenBeforeCursor()
         val fieldKind = fieldCompletionKind()
         if (fieldKind != null) {
@@ -3717,6 +3754,7 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     private fun handleSpace() {
+        if (expandAliasBeforeSpace()) return
         if (layout.doubleSpacePeriod && commitDoubleSpacePeriod()) return
         commitFromKey(" ")
     }
@@ -4899,7 +4937,8 @@ class RetuiKeyboardService : InputMethodService() {
         ADD_WORD,
         COMMIT,
         COMMIT_NEXT_WORD,
-        COMMIT_FIELD_COMPLETION
+        COMMIT_FIELD_COMPLETION,
+        COMMIT_ALIAS
     }
 
     private enum class Special {
@@ -5261,3 +5300,6 @@ private val SPECIAL_KEY_TEXT_KEYS = listOf(
     "keyboard_special_key_text_color",
     "special_key_text_color"
 )
+
+private const val MAX_ALIAS_CHIPS = 4
+private const val ALIAS_CHIP_CHARS = 20

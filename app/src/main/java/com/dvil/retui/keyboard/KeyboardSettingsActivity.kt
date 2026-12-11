@@ -86,6 +86,7 @@ class KeyboardSettingsActivity : ComponentActivity() {
     private var imeInsetPx = 0
     private var dictionaryEditorOpen = false
     private var correctionsEditorOpen = false
+    private var aliasesEditorOpen = false
     private val previewHandler = Handler(Looper.getMainLooper())
     private var previewFocusRunnable: Runnable? = null
     private var previewThemeRunnable: Runnable? = null
@@ -631,6 +632,9 @@ class KeyboardSettingsActivity : ComponentActivity() {
 
         addSectionLabel(list, "DICTIONARY")
         addDictionaryControls(list)
+
+        addSectionLabel(list, "ALIASES")
+        addAliasControls(list)
 
         addSectionLabel(list, "APPEARANCE")
         addTerminalToggle(
@@ -1265,6 +1269,36 @@ class KeyboardSettingsActivity : ComponentActivity() {
                 text = LearnedCorrections.editableText(prefs),
                 onSave = { text -> toast("KEPT ${LearnedCorrections.keepOnly(prefs, text)} CORRECTIONS") },
                 onClose = { correctionsEditorOpen = false }
+            )
+        }
+    }
+
+    private fun addAliasControls(parent: LinearLayout) {
+        val count = terminalLabel("ALIASES: ${TextAliases.all(prefs).size}", TEXT_MEDIUM_SP, bold = true)
+        count.setTextColor(settingsAccentColor)
+        val countParams = LinearLayout.LayoutParams(-1, dp(30))
+        countParams.setMargins(0, dp(2), 0, dp(4))
+        parent.addView(count, countParams)
+
+        val help = terminalLabel(getString(R.string.setting_aliases_summary), TEXT_SMALL_SP, bold = false)
+        val helpParams = LinearLayout.LayoutParams(-1, -2)
+        helpParams.setMargins(0, 0, 0, dp(6))
+        parent.addView(help, helpParams)
+
+        addCommandButton(parent, getString(R.string.setting_aliases_edit)) {
+            aliasesEditorOpen = true
+            expandedSections.add("ALIASES")
+            rebuildRows()
+        }
+        if (aliasesEditorOpen) {
+            addTextListEditor(
+                parent = parent,
+                text = TextAliases.editableText(prefs),
+                onSave = { text ->
+                    toast("SAVED ${TextAliases.replaceFromText(prefs, text)} ALIASES")
+                    refreshKeyboard()
+                },
+                onClose = { aliasesEditorOpen = false }
             )
         }
     }
