@@ -90,6 +90,7 @@ class LanguagePackTest {
 
         assertNotNull(error)
         assertTrue(error!!.message!!.contains("Accent key"))
+    }
 
     @Test
     fun casedPacksSuggestWordsWithoutTypingDiacritics() {
@@ -112,6 +113,7 @@ class LanguagePackTest {
         assertTrue("ĉiu" in pack.staticSuggestions("ciu", 5))
         assertTrue("también" in pack.staticSuggestions("tambien", 5))
         assertFalse("canción" in pack.staticSuggestions("canción", 5))
+    }
 
     @Test
     fun packsAboveTheOldFiftyThousandWordLimitLoad() {
