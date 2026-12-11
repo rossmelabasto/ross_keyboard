@@ -21,6 +21,8 @@ object KeyboardProfileBackup {
         KeyboardPrefs.KEY_DOUBLE_SPACE_PERIOD,
         KeyboardPrefs.KEY_LEARN_LOCAL_WORDS,
         LearnedCorrections.KEY,
+        LocalDictionary.KEY_NGRAMS_JSON,
+        LocalDictionary.KEY_TAP_OFFSETS_JSON,
         KeyboardPrefs.KEY_LOCAL_SUGGESTIONS,
         LanguagePackManager.KEY_ACTIVE_LANGUAGE,
         KeyboardPrefs.KEY_PORTRAIT_HEIGHT_PERCENT,
@@ -54,6 +56,11 @@ object KeyboardProfileBackup {
 
     private val acceptedProfileKeys = profileKeys + legacyImportKeys
 
+    /** Words each language pack learned live under one key per pack: "language.words.<pack id>". */
+    private const val PACK_WORDS_PREFIX = "language.words."
+
+    private fun isProfileKey(key: String): Boolean = key in acceptedProfileKeys || key.startsWith(PACK_WORDS_PREFIX)
+
     fun exportJson(prefs: SharedPreferences): String {
         return JSONObject()
             .put("version", EXPORT_VERSION)
@@ -73,6 +80,7 @@ object KeyboardProfileBackup {
 
         val editor = prefs.edit()
         acceptedProfileKeys.forEach { editor.remove(it) }
+        prefs.all.keys.filter { it.startsWith(PACK_WORDS_PREFIX) }.forEach { editor.remove(it) }
         val rawPreferences = root.optJSONObject("preferences")
         val preferenceCount = importPreferences(rawPreferences, editor)
         if (rawPreferences != null && !rawPreferences.has(KeyboardPrefs.KEY_THEME_COLORS_OVERRIDDEN) && containsLegacyThemeOverride(rawPreferences)) {
@@ -97,7 +105,7 @@ object KeyboardProfileBackup {
     private fun exportPreferences(prefs: SharedPreferences): JSONObject {
         val out = JSONObject()
         val all = prefs.all
-        profileKeys.forEach { key ->
+        (profileKeys + all.keys.filter { it.startsWith(PACK_WORDS_PREFIX) }.sorted()).forEach { key ->
             if (!all.containsKey(key)) return@forEach
             val value = all[key] ?: return@forEach
             val item = JSONObject()
@@ -118,7 +126,7 @@ object KeyboardProfileBackup {
         raw ?: return 0
         var count = 0
         raw.keys().forEach { key ->
-            if (!acceptedProfileKeys.contains(key)) return@forEach
+            if (!isProfileKey(key)) return@forEach
             val item = raw.optJSONObject(key) ?: return@forEach
             val type = item.optString("type", "")
             if (!item.has("value")) return@forEach
