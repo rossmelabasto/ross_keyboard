@@ -14,6 +14,7 @@ class EmojiNamesTest {
         😎	cara con gafas de sol|cara|gafas|sol
         ❤️	corazón rojo|corazón|emoción|rojo
         💘	corazón con flecha|corazón|flecha
+        🍄	champiñón|hongo|pizza|seta
         🍕	pizza|porción|restaurante
         """.trimIndent()
     )
@@ -22,7 +23,7 @@ class EmojiNamesTest {
     fun searchMatchesKeywordPrefixesWithoutDiacritics() {
         assertEquals(listOf("😂", "🤣"), EmojiNames.search(listOf(spanish), "risa", emptyList(), 6))
         assertTrue("❤️" in EmojiNames.search(listOf(spanish), "corazon", emptyList(), 6))
-        assertEquals(listOf("🍕"), EmojiNames.search(listOf(spanish), "piz", emptyList(), 6))
+        assertEquals(listOf("🍕", "🍄"), EmojiNames.search(listOf(spanish), "piz", emptyList(), 6))
     }
 
     @Test

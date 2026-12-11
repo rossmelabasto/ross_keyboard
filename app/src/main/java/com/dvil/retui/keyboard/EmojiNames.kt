@@ -31,8 +31,9 @@ internal class EmojiNameIndex(entries: List<Pair<String, List<String>>>) {
             val score = when {
                 entry.keywords.firstOrNull() == q -> 0
                 entry.keywords.any { it == q } -> 1
-                entry.keywords.any { it.startsWith(q) } -> 2
-                entry.words.any { it.startsWith(q) } -> 3
+                entry.keywords.firstOrNull()?.startsWith(q) == true -> 2
+                entry.keywords.any { it.startsWith(q) } -> 3
+                entry.words.any { it.startsWith(q) } -> 4
                 else -> return@mapNotNull null
             }
             entry.emoji to (score * 100_000 + entry.order)
