@@ -1,0 +1,13 @@
+# Changelog
+
+## 1.1.0 — 2026-12-11
+
+First release of Rossmel's Keyboard, based on Re:TUI Keys 1.0.1.
+
+- Language packs: long-press accents, diacritic-insensitive completions, up to 150,000 words.
+- Language key: shows the current language, optional position next to Enter.
+- Special keys follow the launcher colours, so day/night presets recolour them.
+- Text aliases (`;name`) with their own settings section and a launcher shortcut (`section=aliases`).
+- Emoji search with `:name` and optional emoji suggestions after words (CLDR names: en, es, de, pt).
+- Recent emoji and aliases are part of the keyboard profile backup.
+- Own package `com.rossmel.keyboard`, signed with its own key.

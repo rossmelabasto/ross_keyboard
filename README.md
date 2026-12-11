@@ -1,3 +1,28 @@
+# Rossmel's Keyboard
+
+My build of [Re:TUI Keys](https://github.com/DvilSpawn/Re-TUI-Keys), the terminal-style Android
+keyboard of the [Re:TUI](https://github.com/DvilSpawn/Re-TUI) launcher. It is a fork (MIT): every
+change lives on its own `feat/*` branch so it can go back upstream, and the `ross` branch joins them
+into the app I use, `com.rossmel.keyboard`.
+
+Download: [repo.rossmel.com/keyboard](https://repo.rossmel.com/keyboard/) (APK and F-Droid repository).
+
+What it adds to Re:TUI Keys 1.0.1:
+
+- **Language packs:** long-press accents on pack keys (and an `accents` field in the manifest),
+  completions that ignore diacritics (`cancion` → `canción`), and up to 150,000 words per pack.
+  Spanish, German, Brazilian Portuguese and Esperanto packs are attached to each release.
+- **Language key:** shows the current language and can sit next to Enter.
+- **Theme:** special keys follow the launcher colours (accent fill, background text).
+- **Text aliases:** type `;mail`, `;phone`… to insert saved text; edited in Settings → Aliases,
+  stored only on the device and kept in the profile backup.
+- **Emoji:** `:name` search (`:pizza`, `:risa`) with Unicode CLDR names in English, Spanish, German
+  and Portuguese, optional emoji suggestions after words, and recent emoji kept in the profile backup.
+
+Upstream's README follows.
+
+---
+
 # Re-TUI-Keys
 
 Re:TUI Keyboard is a local-first Android IME built to match the Re:TUI launcher
