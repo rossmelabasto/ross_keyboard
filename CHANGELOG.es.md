@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.1 — 2026-12-11
+
+- El respaldo del perfil ahora guarda todo lo que el teclado aprendió: las combinaciones de palabras para sugerir la siguiente, la calibración de toques de cada tecla y las palabras que aprendió cada paquete de idioma.
+
 ## 1.1.0 — 2026-12-11
 
 Primera versión de Rossmel's Keyboard, basada en Re:TUI Keys 1.0.1.

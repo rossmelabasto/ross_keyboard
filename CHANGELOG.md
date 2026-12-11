@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-11
+
+- The profile backup now keeps everything the keyboard learned: word pairs for next-word suggestions, per-key tap calibration and the words each language pack learned.
+
 ## 1.1.0 — 2026-12-11
 
 First release of Rossmel's Keyboard, based on Re:TUI Keys 1.0.1.
