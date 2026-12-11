@@ -78,7 +78,7 @@ object LocalClipboardStore {
 }
 
 object EmojiRecentsStore {
-    private const val KEY_RECENTS = "emoji.recents.v1"
+    const val KEY_RECENTS = "emoji.recents.v1"
     private const val MAX_RECENTS = 40
 
     fun items(prefs: SharedPreferences): List<String> {

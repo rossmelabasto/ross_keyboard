@@ -29,6 +29,7 @@ object KeyboardProfileBackup {
         KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,
         KeyboardPrefs.KEY_LANGUAGE_KEY_RIGHT,
         KeyboardPrefs.KEY_EMOJI_WORD_SUGGESTIONS,
+        EmojiRecentsStore.KEY_RECENTS,
         KeyboardPrefs.KEY_SHOW_ARROW_ROW,
         KeyboardPrefs.KEY_SHOW_NUMBER_ROW,
         KeyboardPrefs.KEY_SOUND_ON_KEYPRESS,
