@@ -58,11 +58,14 @@ android {
 
     defaultConfig {
         // Play reserved the old id after its app record was deleted; the Kotlin namespace stays.
-        applicationId = "com.dvil.retui.keys"
+        // ross build: the launcher only themes com.dvil.retui.keys and the legacy
+        // com.dvil.retui.keyboard, so this build reuses the legacy id and can sit
+        // next to the upstream app.
+        applicationId = "com.dvil.retui.keyboard"
         minSdk = 26
         targetSdk = 36
         versionCode = 41
-        versionName = "1.0.1"
+        versionName = "1.0.1-ross.1"
     }
 
     // GitHub releases ship one APK per CPU type. Play builds use the app bundle, which splits on its

@@ -60,8 +60,8 @@ object KeyboardPrefs {
     const val DEFAULT_LOCAL_SUGGESTIONS = true
     const val DEFAULT_PORTRAIT_HEIGHT_PERCENT = DEFAULT_HEIGHT_PERCENT
     const val DEFAULT_QUICK_PERIOD = true
-    const val DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT = false
-    const val DEFAULT_LANGUAGE_KEY_RIGHT = false
+    const val DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT = true
+    const val DEFAULT_LANGUAGE_KEY_RIGHT = true
     const val DEFAULT_SHOW_ARROW_ROW = false
     const val DEFAULT_SHOW_NUMBER_ROW = false
     const val DEFAULT_SHOW_PORTRAIT_SPECIAL_KEYS = false
