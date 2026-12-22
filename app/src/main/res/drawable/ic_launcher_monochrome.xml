@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por ross_brand/tools/iconos-apps.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.6667" android:scaleY="0.6667" android:translateX="18" android:translateY="18">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M27,15H81L92,26V74H16V26ZM31,27V63H40V51H43.5L50,63H60L52,48.5L57,43.5V33L51,27ZM40,35H46.5L48,36.5V41.5L46.5,43H40ZM64,55V63H81V55Z" />
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+            android:pathData="M16,79H92L82,93H26Z" />
+    </group>
+</vector>

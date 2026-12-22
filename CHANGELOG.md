@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-21
+
+- New app icon: a keycap with `R_`, adaptive and themed (Android 13+).
+
 ## 1.1.1 — 2026-12-11
 
 - The profile backup now keeps everything the keyboard learned: word pairs for next-word suggestions, per-key tap calibration and the words each language pack learned.

@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.2 — 2026-12-21
+
+- Ícono nuevo de la app: una tecla con `R_`, adaptable y compatible con los íconos temáticos de Android 13+.
+
 ## 1.1.1 — 2026-12-11
 
 - El respaldo del perfil ahora guarda todo lo que el teclado aprendió: las combinaciones de palabras para sugerir la siguiente, la calibración de toques de cada tecla y las palabras que aprendió cada paquete de idioma.
