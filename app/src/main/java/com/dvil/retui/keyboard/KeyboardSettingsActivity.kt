@@ -480,6 +480,13 @@ class KeyboardSettingsActivity : ComponentActivity() {
         )
         addTerminalToggle(
             parent = list,
+            label = getString(R.string.setting_languages_on_space),
+            summary = getString(R.string.setting_languages_on_space_summary),
+            key = KeyboardPrefs.KEY_LANGUAGES_ON_SPACE,
+            defaultValue = KeyboardPrefs.DEFAULT_LANGUAGES_ON_SPACE
+        )
+        addTerminalToggle(
+            parent = list,
             label = getString(R.string.setting_language_key_current),
             summary = getString(R.string.setting_language_key_current_summary),
             key = KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,

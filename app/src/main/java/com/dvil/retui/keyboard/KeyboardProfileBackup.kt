@@ -30,6 +30,7 @@ object KeyboardProfileBackup {
         KeyboardPrefs.KEY_QUICK_PERIOD,
         KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,
         KeyboardPrefs.KEY_LANGUAGE_KEY_RIGHT,
+        KeyboardPrefs.KEY_LANGUAGES_ON_SPACE,
         KeyboardPrefs.KEY_EMOJI_WORD_SUGGESTIONS,
         EmojiRecentsStore.KEY_RECENTS,
         KeyboardPrefs.KEY_SHOW_ARROW_ROW,

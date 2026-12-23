@@ -12,7 +12,8 @@ What it adds to Re:TUI Keys 1.0.1:
 - **Language packs:** long-press accents on pack keys (and an `accents` field in the manifest),
   completions that ignore diacritics (`cancion` → `canción`), and up to 150,000 words per pack.
   Spanish, German, Brazilian Portuguese and Esperanto packs are attached to each release.
-- **Language key:** shows the current language and can sit next to Enter.
+- **Languages on the space bar:** hold space and slide to switch; the bar shows the active language.
+  An optional separate language key can sit next to Enter instead.
 - **Theme:** special keys follow the launcher colours (accent fill, background text).
 - **Text aliases:** type `;mail`, `;phone`… to insert saved text; edited in Settings → Aliases,
   stored only on the device and kept in the profile backup.
@@ -122,7 +123,7 @@ stays local unless the user exports it.
 English ships with the app. Additional languages are `.retui-lang` ZIP files
 containing `manifest.json`, `words.tsv`, and an optional `LICENSE` or `NOTICE`.
 Users install a downloaded pack from `LANGUAGE PACKS` in Settings; the app
-validates it, stores it privately, and exposes it through the language key.
+validates it, stores it privately, and exposes it on the space bar (or the optional language key).
 The in-app **Browse language packs** action opens the
 [Language Packs page](https://github.com/DvilSpawn/Re-TUI-Keys/blob/main/LANGUAGE_PACKS.md),
 where every language links to its own GitHub Release. Deleting an installed

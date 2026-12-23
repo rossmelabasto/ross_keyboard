@@ -34,6 +34,8 @@
     <string name="setting_emoji_word_suggestions_summary">Offers an emoji after words that name one, like pizza. Type :name anytime to search emoji, e.g. :laugh.</string>
     <string name="setting_quick_period">Quick period key</string>
     <string name="setting_quick_period_summary">Keeps a period key beside space.</string>
+    <string name="setting_languages_on_space">Languages on the space bar</string>
+    <string name="setting_languages_on_space_summary">Hold space and slide to pick a language. Turn off to get the separate language key back.</string>
     <string name="setting_language_key_current">Language key shows current</string>
     <string name="setting_language_key_right">Language key on the right</string>
     <string name="setting_language_key_right_summary">Moves the language key next to Enter instead of next to 123.</string>

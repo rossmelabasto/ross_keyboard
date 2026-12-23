@@ -111,6 +111,13 @@ class RetuiKeyboardService : InputMethodService() {
     private var symbols = false
     private var currentInfo: EditorInfo? = null
     private var installedLanguagePacks: List<LanguagePack> = emptyList()
+
+    /** A space bar press that is still down: it types on release, or as soon as another key goes down. */
+    private var pendingSpace: KeySpec? = null
+    private var flushingSpace = false
+
+    /** Sentence shift armed while the next letter was already being pressed on the unshifted layout. */
+    private var deferredSentenceShift = false
     private var activeLanguagePack: LanguagePack? = null
     private var contextLabel = "READY"
     private var modeLabel = "COMMAND"
@@ -319,6 +326,7 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     private fun buildKeyboardView(): View {
+        deferredSentenceShift = false
         makeImeWindowTransparent()
         layout = KeyboardPrefs.readLayout(prefs)
         lastKeyboardViewSignature = keyboardViewSignature(layout)
@@ -1627,7 +1635,7 @@ class RetuiKeyboardService : InputMethodService() {
         addSplitKeyRow(
             parent = parent,
             left = left,
-            center = listOf(KeySpec(activeLanguagePack?.spaceLabel ?: "SPACE", 1f, Special.SPACE)),
+            center = listOf(spaceKey(1f)),
             right = right,
             heightDp = heightDp,
             leftWeight = leftWeight,
@@ -1720,11 +1728,13 @@ class RetuiKeyboardService : InputMethodService() {
         strayShift?.let(out::add)
         out.add(commaKey(0.75f))
         out.add(
-            KeySpec(
-                activeLanguagePack?.spaceLabel ?: "SPACE",
-                (if (hasLanguageSwitch) 4.1f else if (layout.quickPeriod) 4.8f else 5.55f) -
-                    (strayShift?.weight ?: 0f),
-                Special.SPACE
+            spaceKey(
+                when {
+                    languagesOnSpace() -> 5.1f
+                    hasLanguageSwitch -> 4.1f
+                    layout.quickPeriod -> 4.8f
+                    else -> 5.55f
+                } - (strayShift?.weight ?: 0f)
             )
         )
         if (layout.quickPeriod) {
@@ -1738,8 +1748,23 @@ class RetuiKeyboardService : InputMethodService() {
     private fun languageKeyOnRight(): Boolean =
         prefs.getBoolean(KeyboardPrefs.KEY_LANGUAGE_KEY_RIGHT, KeyboardPrefs.DEFAULT_LANGUAGE_KEY_RIGHT)
 
+    private fun languagesOnSpace(): Boolean =
+        installedLanguagePacks.isNotEmpty() &&
+            prefs.getBoolean(KeyboardPrefs.KEY_LANGUAGES_ON_SPACE, KeyboardPrefs.DEFAULT_LANGUAGES_ON_SPACE)
+
+    /** With the languages on the bar, its label is the active one: there is no other key to show it. */
+    private fun spaceKey(weight: Float): KeySpec {
+        val picker = languagesOnSpace()
+        val label = if (picker) {
+            activeLanguagePack?.switchLabel ?: "EN"
+        } else {
+            activeLanguagePack?.spaceLabel ?: "SPACE"
+        }
+        return KeySpec(label, weight, Special.SPACE, languagePicker = picker)
+    }
+
     private fun languageSwitchKey(): KeySpec? {
-        if (installedLanguagePacks.isEmpty()) return null
+        if (installedLanguagePacks.isEmpty() || languagesOnSpace()) return null
         val showsCurrent = prefs.getBoolean(
             KeyboardPrefs.KEY_LANGUAGE_KEY_SHOWS_CURRENT,
             KeyboardPrefs.DEFAULT_LANGUAGE_KEY_SHOWS_CURRENT
@@ -1749,16 +1774,21 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     private fun nextLanguagePack(): LanguagePack? {
-        val languages = listOf<LanguagePack?>(null) + installedLanguagePacks
-        val currentId = activeLanguagePack?.id ?: LanguagePackManager.ENGLISH_ID
-        val currentIndex = languages.indexOfFirst {
-            (it?.id ?: LanguagePackManager.ENGLISH_ID) == currentId
-        }.coerceAtLeast(0)
-        return languages[(currentIndex + 1) % languages.size]
+        val languages = selectableLanguages()
+        return languages[(activeLanguageIndex(languages) + 1) % languages.size]
     }
 
-    private fun switchLanguage() {
-        val target = nextLanguagePack()
+    /** Built-in English (null) followed by the installed packs. */
+    private fun selectableLanguages(): List<LanguagePack?> = listOf<LanguagePack?>(null) + installedLanguagePacks
+
+    private fun activeLanguageIndex(languages: List<LanguagePack?>): Int {
+        val currentId = activeLanguagePack?.id ?: LanguagePackManager.ENGLISH_ID
+        return languages.indexOfFirst {
+            (it?.id ?: LanguagePackManager.ENGLISH_ID) == currentId
+        }.coerceAtLeast(0)
+    }
+
+    private fun switchLanguage(target: LanguagePack? = nextLanguagePack()) {
         LanguagePackManager.setActive(prefs, target?.id ?: LanguagePackManager.ENGLISH_ID)
         activeLanguagePack = target
         symbols = false
@@ -2008,6 +2038,9 @@ class RetuiKeyboardService : InputMethodService() {
         if (key.special == Special.DIRECTION_PAD) {
             return directionPadKey(key)
         }
+        if (key.languagePicker) {
+            return languageSpaceKey(key)
+        }
         val shortcutActions = launcherShortcuts?.forKey(key.text).orEmpty()
         if (
             key.longText == null &&
@@ -2050,6 +2083,129 @@ class RetuiKeyboardService : InputMethodService() {
             "${key.label}, long press for ${longDescriptions.joinToString()}"
         }
         return view
+    }
+
+    private fun languageSpaceKey(key: KeySpec): View {
+        val view = keyLabel(key.label, Gravity.CENTER, keyTextSize(key.label))
+        view.background = keyBackground(active = false)
+        view.contentDescription = "Space, ${key.label}, long press for languages"
+        bindLanguageSpaceKey(view, key)
+        return view
+    }
+
+    /** Tap types a space on release; holding opens the language picker, which switches on release. */
+    private fun bindLanguageSpaceKey(view: View, key: KeySpec) {
+        view.isClickable = true
+        view.isFocusable = false
+        val languages = SpaceLanguagePicker.centered(selectableLanguages()) {
+            it?.id ?: LanguagePackManager.ENGLISH_ID
+        }
+        val startIndex = activeLanguageIndex(languages)
+        val choices = languages.map { LongPressChoice(text = it?.switchLabel ?: "EN") }
+        val cellWidth = min(dp(48), resources.displayMetrics.widthPixels / choices.size)
+        var picker: LongPressPopup? = null
+        var openPicker: Runnable? = null
+        var choiceIndex = startIndex
+        var downRawX = 0f
+        var lastRawX = 0f
+        var holdRawX = 0f
+
+        fun cancelHold() {
+            openPicker?.let { repeatHandler.removeCallbacks(it) }
+            openPicker = null
+        }
+
+        fun closePicker() {
+            picker?.popup?.dismiss()
+            picker = null
+        }
+
+        view.setOnTouchListener { touched, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    flushPendingSpace()
+                    cancelHold()
+                    closePicker()
+                    choiceIndex = startIndex
+                    downRawX = event.rawX
+                    lastRawX = downRawX
+                    touched.isPressed = true
+                    pressFeedback(touched)
+                    pendingSpace = key
+                    val hold = Runnable {
+                        openPicker = null
+                        // Another key already typed this space: it is fast typing, not a hold.
+                        if (pendingSpace == null) return@Runnable
+                        holdRawX = lastRawX
+                        picker = showLongPressPicker(
+                            anchor = touched,
+                            choices = choices,
+                            cellWidth = cellWidth,
+                            selected = startIndex,
+                            describe = { "Switch to $it" }
+                        )
+                        if (picker == null) return@Runnable
+                        pendingSpace = null
+                        if (layout.vibrateOnKeypress) {
+                            vibrateKey(touched, HapticFeedbackConstants.LONG_PRESS, durationMs = 18L)
+                        }
+                    }
+                    openPicker = hold
+                    repeatHandler.postDelayed(hold, ViewConfiguration.getLongPressTimeout().toLong())
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    lastRawX = event.rawX
+                    picker?.let { open ->
+                        val next = SpaceLanguagePicker.indexAfterDrag(
+                            startIndex, event.rawX - holdRawX, cellWidth, choices.size
+                        )
+                        if (next != choiceIndex) {
+                            choiceIndex = next
+                            open.select(next)
+                            if (layout.vibrateOnKeypress) {
+                                vibrateKey(touched, HapticFeedbackConstants.KEYBOARD_TAP, durationMs = 6L)
+                            }
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP -> {
+                    cancelHold()
+                    touched.isPressed = false
+                    if (picker != null) {
+                        closePicker()
+                        if (choiceIndex != startIndex) switchLanguage(languages[choiceIndex])
+                    } else if (pendingSpace != null) {
+                        pendingSpace = null
+                        handleKey(key)
+                    }
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    cancelHold()
+                    closePicker()
+                    touched.isPressed = false
+                    // A layout rebuild under the finger cancels the touch, but the space was typed.
+                    // Posted so it lands after the rebuild; leaving the field clears it first.
+                    if (pendingSpace != null) repeatHandler.post { flushPendingSpace() }
+                    true
+                }
+                else -> true
+            }
+        }
+    }
+
+    /** Types a space whose key is still down, so overlapping presses keep their order. */
+    private fun flushPendingSpace() {
+        val key = pendingSpace ?: return
+        pendingSpace = null
+        flushingSpace = true
+        try {
+            handleKey(key)
+        } finally {
+            flushingSpace = false
+        }
     }
 
     private fun directionPadKey(key: KeySpec): View {
@@ -2184,6 +2340,7 @@ class RetuiKeyboardService : InputMethodService() {
         view.setOnTouchListener { touched, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    flushPendingSpace()
                     clearPopup()
                     popup = showKeyPreview(touched, previewLabel)
                     touched.isPressed = true
@@ -2248,6 +2405,7 @@ class RetuiKeyboardService : InputMethodService() {
         view.setOnTouchListener { touched, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    flushPendingSpace()
                     if (emojiMode) closeEmojiMode()
                     if (clipboardMode) closeClipboardMode()
                     downRawX = event.rawX
@@ -2357,6 +2515,7 @@ class RetuiKeyboardService : InputMethodService() {
         view.setOnTouchListener { touched, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    flushPendingSpace()
                     longPressHandled = false
                     primaryCommitted = false
                     choiceIndex = 0
@@ -2905,7 +3064,13 @@ class RetuiKeyboardService : InputMethodService() {
         }
     }
 
-    private fun showLongPressPicker(anchor: View, choices: List<LongPressChoice>): LongPressPopup? {
+    private fun showLongPressPicker(
+        anchor: View,
+        choices: List<LongPressChoice>,
+        cellWidth: Int? = null,
+        selected: Int = 0,
+        describe: (String) -> String = { "Insert $it" }
+    ): LongPressPopup? {
         if (choices.isEmpty()) return null
         val row = LinearLayout(this)
         row.orientation = LinearLayout.HORIZONTAL
@@ -2915,12 +3080,12 @@ class RetuiKeyboardService : InputMethodService() {
         val anchorLocation = IntArray(2)
         anchor.getLocationOnScreen(anchorLocation)
         val availableWidth = max(anchor.rootView.width, resources.displayMetrics.widthPixels)
-        val cellWidth = min(dp(40), availableWidth / choices.size)
+        val cellWidth = cellWidth ?: min(dp(40), availableWidth / choices.size)
         val height = dp(44)
         val cells = choices.map { choice ->
             val cell = choice.text?.let { text ->
                 keyLabel(text, Gravity.CENTER, max(14, keyTextSize(text) + 4)).apply {
-                    contentDescription = "Insert $text"
+                    contentDescription = describe(text)
                 }
             } ?: ImageView(this).apply {
                 contentDescription = choice.shortcut?.label
@@ -2959,7 +3124,7 @@ class RetuiKeyboardService : InputMethodService() {
         val activeBackground = panel(brightenColor(theme.keyBg, 1.42f, 70), theme.border, 4)
         return try {
             popup.showAsDropDown(anchor, xOffset, yOffset)
-            LongPressPopup(popup, row, cells, cellWidth, activeBackground).also { it.select(0) }
+            LongPressPopup(popup, row, cells, cellWidth, activeBackground).also { it.select(selected) }
         } catch (_: Exception) {
             null
         }
@@ -3592,7 +3757,12 @@ class RetuiKeyboardService : InputMethodService() {
         refreshSuggestionStripSoon()
     }
 
-    private fun commitFromKey(value: String) {
+    private fun commitFromKey(typed: String) {
+        val value = if (deferredSentenceShift && typed.length == 1) {
+            titlecaseForActiveLanguage(typed[0])
+        } else {
+            typed
+        }
         val finishedWord = if (isWordBoundary(value)) currentWordBeforeCursor() else null
         val finishedWordContext = if (finishedWord != null) previousWordsBeforeCurrentWord(3) else emptyList()
         if (finishedWord != null) noteReplacementWord(finishedWord) else beginEditOfSelection()
@@ -3726,6 +3896,12 @@ class RetuiKeyboardService : InputMethodService() {
         }
         shifted = true
         lastShiftTapAtMs = 0L
+        if (flushingSpace) {
+            // Rebuilding now would cancel the touch of the letter being pressed and lose it.
+            deferredSentenceShift = true
+            refreshSuggestionStripSoon()
+            return
+        }
         setInputView(buildKeyboardView())
     }
 
@@ -4449,6 +4625,8 @@ class RetuiKeyboardService : InputMethodService() {
     }
 
     private fun resetTransientLayoutState() {
+        pendingSpace = null
+        deferredSentenceShift = false
         emojiMode = false
         clipboardMode = false
         clipboardClearPending = false
@@ -4750,7 +4928,8 @@ class RetuiKeyboardService : InputMethodService() {
         val longSpecial: Special? = null,
         val accentVariants: List<String> = emptyList(),
         val edgeAlias: Boolean = false,
-        val specialStyle: Boolean = false
+        val specialStyle: Boolean = false,
+        val languagePicker: Boolean = false
     )
 
     private data class LongPressChoice(

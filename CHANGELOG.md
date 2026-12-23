@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 — 2026-12-23
+
+- Languages on the space bar: hold space and slide to pick one, with Spanish and English in the middle. The bar shows the active language and the separate language key is gone, so the period sits next to Enter again. Settings → "Languages on the space bar" brings the key back.
+- With that option on, space is typed on release, or as soon as the next key goes down, so fast typing keeps its order.
+
 ## 1.1.2 — 2026-12-21
 
 - New app icon: a keycap with `R_`, adaptive and themed (Android 13+).

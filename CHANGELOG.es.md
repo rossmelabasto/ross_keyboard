@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.2.0 — 2026-12-23
+
+- Idiomas en la barra espaciadora: mantén pulsado el espacio y desliza para elegir, con español e inglés al medio. La barra muestra el idioma activo y la tecla de idioma aparte desaparece, así que el punto vuelve a quedar junto a Enter. En los ajustes, "Languages on the space bar" devuelve la tecla.
+- Con esa opción, el espacio se escribe al soltar, o apenas tocas la siguiente tecla, para respetar el orden al escribir rápido.
+
 ## 1.1.2 — 2026-12-21
 
 - Ícono nuevo de la app: una tecla con `R_`, adaptable y compatible con los íconos temáticos de Android 13+.
